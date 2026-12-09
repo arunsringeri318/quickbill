@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Quick Bill - Arun Traders v8.4c</title>
+    <title>Quick Bill - Arun Traders v9.1</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,7 +96,7 @@
                     <i class="fa-solid fa-receipt text-3xl"></i>
                 </div>
                 <h1 class="text-2xl font-bold tracking-tight text-white">Arun Traders</h1>
-                <p class="text-zinc-500 text-xs">Quick Bill v8.4c System Login</p>
+                <p class="text-zinc-500 text-xs">Quick Bill v9.1 System Login</p>
             </div>
 
             <div class="mb-6">
@@ -139,7 +139,7 @@
                 <div>
                     <h2 class="text-xl font-black tracking-wider theme-text-main">Arun Traders</h2>
                     <p class="text-xs text-emerald-500 flex items-center mt-0.5 font-semibold">
-                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span> QuickBill v8.4c Active
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span> QuickBill v9.1 Active
                     </p>
                 </div>
                 <button onclick="toggleDrawer()" class="lg:hidden theme-text-muted hover:theme-text-main"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -237,7 +237,7 @@
                     <div class="flex items-center gap-1.5 flex-1 min-w-0">
                         <button onclick="toggleDrawer()" class="theme-text-main focus:outline-none p-1.5 hover:bg-zinc-800/30 rounded-lg transition shrink-0"><i class="fa-solid fa-bars text-lg"></i></button>
                         <span class="text-base sm:text-lg font-bold theme-text-main select-none whitespace-nowrap shrink-0">Quick Bill</span>
-                        <span class="text-[10px] font-black theme-accent-bg px-1.5 py-0.5 rounded-md shadow-sm shrink-0">v8.4c</span>
+                        <span class="text-[10px] font-black theme-accent-bg px-1.5 py-0.5 rounded-md shadow-sm shrink-0">v9.1</span>
                         
                         <!-- Customer Selection Trigger Button -->
                         <div class="relative flex-1 min-w-0 max-w-[130px] sm:max-w-[210px] ml-1 select-none">
@@ -434,7 +434,7 @@
                             <i class="fa-solid fa-bars text-lg"></i>
                         </button>
                         <span class="text-lg font-bold theme-text-main whitespace-nowrap">Item Wise POS</span>
-                        <span class="text-[10px] font-black theme-accent-bg px-2 py-0.5 rounded-md ml-1 shadow-sm">v8.4c</span>
+                        <span class="text-[10px] font-black theme-accent-bg px-2 py-0.5 rounded-md ml-1 shadow-sm">v9.1</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <button onclick="toggleFullscreen()" class="theme-text-muted hover:theme-text-main p-2 rounded-lg hover:bg-zinc-800/30 transition" title="Toggle Fullscreen"><i class="fa-solid fa-expand text-sm fs-toggle-icon"></i></button>
@@ -512,6 +512,10 @@
                             </div>
                             <div class="flex flex-wrap items-center gap-2">
                                 <button onclick="promptDeleteAllInventory()" class="bg-red-500/10 text-red-400 border border-red-500/30 font-bold text-[10px] px-3 py-2 rounded-xl transition hover:bg-red-500 hover:text-white">Delete All</button>
+                                <button id="invCleanDupBtn" onclick="promptCleanItemDuplicates()" class="bg-amber-500/10 text-amber-400 border border-amber-500/30 font-bold text-[10px] px-3 py-2 rounded-xl transition hover:bg-amber-500 hover:text-white flex items-center gap-1.5 opacity-40" title="Merge and delete duplicate item names">
+                                    <i class="fa-solid fa-broom"></i> Clean Dups
+                                    <span id="invDupBadge" class="hidden min-w-4 h-4 px-1 rounded-full bg-amber-500 text-zinc-950 text-[9px] font-black flex items-center justify-center">0</span>
+                                </button>
                                 <button onclick="openImportModal()" class="bg-zinc-800 border border-zinc-700 text-zinc-300 font-bold text-[10px] px-3 py-2 rounded-xl transition hover:bg-zinc-700">Import CSV</button>
                                 <button onclick="exportInventoryToCSV()" class="bg-zinc-800 border border-zinc-700 text-zinc-300 font-bold text-[10px] px-3 py-2 rounded-xl transition hover:bg-zinc-700">Export CSV</button>
                                 
@@ -561,6 +565,10 @@
                             <div class="flex flex-wrap items-center gap-2">
                                 <button onclick="openCustomerImportModal()" class="bg-zinc-800 text-zinc-300 font-bold text-[10px] px-3 py-2 rounded-xl transition hover:bg-zinc-700">Import CSV</button>
                                 <button onclick="exportCustomersToCSV()" class="bg-zinc-800 text-zinc-300 font-bold text-[10px] px-3 py-2 rounded-xl transition hover:bg-zinc-700">Export</button>
+                                <button id="custCleanDupBtn" onclick="promptCleanCustomerDuplicates()" class="bg-amber-500/10 text-amber-400 border border-amber-500/30 font-bold text-[10px] px-3 py-2 rounded-xl transition hover:bg-amber-500 hover:text-white flex items-center gap-1.5 opacity-40" title="Merge and delete duplicate customer names">
+                                    <i class="fa-solid fa-broom"></i> Clean Dups
+                                    <span id="custDupBadge" class="hidden min-w-4 h-4 px-1 rounded-full bg-amber-500 text-zinc-950 text-[9px] font-black flex items-center justify-center">0</span>
+                                </button>
                                 
                                 <div class="px-2.5 py-2 theme-bg-main theme-border border rounded-xl flex items-center gap-1.5 text-[10px] font-bold shrink-0">
                                     <span class="theme-text-muted uppercase">Total:</span>
@@ -830,7 +838,7 @@
                     <div class="theme-bg-card p-6 rounded-2xl theme-border border-b text-center theme-text-main max-w-sm w-full space-y-3">
                         <i class="fa-solid fa-terminal text-4xl theme-accent-text mb-2"></i>
                         <h3 class="text-xl font-bold">Quick Bill POS</h3>
-                        <p class="text-xs theme-text-muted">Active Build: <span class="theme-text-main font-bold">v8.4c</span></p>
+                        <p class="text-xs theme-text-muted">Active Build: <span class="theme-text-main font-bold">v9.1</span></p>
                         <p class="text-xs theme-text-muted">Developer: Arun Kumar SC</p>
                         <p class="text-xs theme-accent-text font-bold">+91 8105104599</p>
                         <div class="mt-4 pt-4 theme-border border-t">
@@ -893,7 +901,7 @@
                 <div class="h-px theme-border border-b"></div>
                 <div class="flex justify-between items-center gap-2 pt-0.5">
                     <label for="modalReceivedToggle" class="flex items-center gap-2 text-xs font-bold theme-text-main shrink-0 cursor-pointer select-none">
-                        <input type="checkbox" id="modalReceivedToggle" checked onchange="toggleReceivedAmtOption()" class="w-4 h-4 accent-orange-500 rounded cursor-pointer">
+                        <input type="checkbox" id="modalReceivedToggle" onchange="toggleReceivedAmtOption()" class="w-4 h-4 accent-orange-500 rounded cursor-pointer">
                         <span>Received Amt (₹)</span>
                     </label>
                     <input type="number" id="modalReceivedAmt" oninput="handleReceivedAmtChange()" class="w-28 text-right theme-bg-main theme-border border rounded-lg px-2.5 py-1.5 text-sm font-black text-emerald-400 focus:outline-none focus:border-orange-500 disabled:opacity-40 disabled:cursor-not-allowed" placeholder="0">
@@ -971,6 +979,11 @@
                     <i class="fa-solid fa-cloud-arrow-down"></i> Pull from Cloud
                 </button>
             </div>
+
+            <button id="cloudCleanDupBtn" onclick="promptCleanAllDuplicates()" class="w-full bg-amber-500/10 text-amber-400 border border-amber-500/30 py-2.5 rounded-xl font-bold text-xs transition hover:bg-amber-500 hover:text-white flex items-center justify-center gap-1.5 opacity-40">
+                <i class="fa-solid fa-broom"></i> Clean Duplicates
+                <span id="cloudDupBadge" class="hidden min-w-4 h-4 px-1 rounded-full bg-amber-500 text-zinc-950 text-[9px] font-black flex items-center justify-center">0</span>
+            </button>
         </div>
     </div>
 
@@ -1252,7 +1265,7 @@
     </div>
 
     <script>
-        const AppConfig = { version: '8.4c' };
+        const AppConfig = { version: '9.1' };
 
         let AppState = {
             currentRole: 'admin', currentUser: 'Arun Admin', activeView: 'quick-bill',
@@ -1265,8 +1278,14 @@
             pendingImportData: [], importMode: 'inventory',
             reportFilter: 'today', reportFromDate: '', reportToDate: '',
             itemSalesCountMap: {},
+            itemRatesMap: {},
+            suggestionMode: 'name',
+            rateSuggestItem: null,
             qtyIsDefault: false,
-            resetDateMode: 'single'
+            resetDateMode: 'single',
+            dupPromptDismissed: false,
+            savingCustomer: false,
+            savingItem: false
         };
 
         const THEMES = {
@@ -1475,6 +1494,7 @@
                     const lastEl = document.getElementById('cloudModalLastSync');
                     if (lastEl) lastEl.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
                     if (notify) showToast(`Synced ${pulled} cloud records!`);
+                    maybePromptDuplicatesAfterSync();
                 } catch (e) {
                     this.setStatus('offline', 'Offline');
                 } finally {
@@ -1491,6 +1511,7 @@
             if (input) input.value = CloudSync.getApiKey();
             const modal = document.getElementById('cloudModal');
             if (modal) modal.classList.remove('hidden');
+            updateDuplicateBadges();
         }
         function closeCloudModal() {
             const modal = document.getElementById('cloudModal');
@@ -1643,23 +1664,222 @@
                 } catch(e) { res(false); }
             });
         }
+        // ---- Duplicate detection / cleanup ----
+        function normalizeName(name) {
+            return (name || '').toString().trim().replace(/\s+/g, ' ').toLowerCase();
+        }
+
+        function getDuplicateGroups(records, keyFn) {
+            const map = Object.create(null);
+            (records || []).forEach(r => {
+                const k = keyFn(r);
+                if (!k) return;
+                (map[k] = map[k] || []).push(r);
+            });
+            return Object.keys(map).map(k => map[k]).filter(g => g.length > 1);
+        }
+
+        function sortByOldest(a, b) {
+            const na = Number(a.id), nb = Number(b.id);
+            const aNum = !isNaN(na), bNum = !isNaN(nb);
+            if (aNum && bNum && na !== nb) return na - nb;
+            return String(a.id).localeCompare(String(b.id));
+        }
+
+        function getCustomerDuplicateGroups() {
+            return getDuplicateGroups(customersCache, c => normalizeName(c.name));
+        }
+        function getItemDuplicateGroups() {
+            return getDuplicateGroups(inventoryCache, i => normalizeName(i.name));
+        }
+        function countExtraDuplicates(groups) {
+            return groups.reduce((n, g) => n + g.length - 1, 0);
+        }
+
+        function setDupBadge(id, n) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.textContent = n > 0 ? n : '';
+            el.classList.toggle('hidden', n <= 0);
+        }
+
+        function updateDuplicateBadges() {
+            const cg = getCustomerDuplicateGroups();
+            const ig = getItemDuplicateGroups();
+            const custExtras = countExtraDuplicates(cg);
+            const itemExtras = countExtraDuplicates(ig);
+
+            setDupBadge('custDupBadge', custExtras);
+            setDupBadge('invDupBadge', itemExtras);
+            setDupBadge('cloudDupBadge', custExtras + itemExtras);
+
+            const custBtn = document.getElementById('custCleanDupBtn');
+            if (custBtn) custBtn.classList.toggle('opacity-40', custExtras === 0);
+            const invBtn = document.getElementById('invCleanDupBtn');
+            if (invBtn) invBtn.classList.toggle('opacity-40', itemExtras === 0);
+            const cloudBtn = document.getElementById('cloudCleanDupBtn');
+            if (cloudBtn) cloudBtn.classList.toggle('opacity-40', (custExtras + itemExtras) === 0);
+        }
+
+        async function cleanDuplicateCustomers(silent = false) {
+            const groups = getCustomerDuplicateGroups();
+            if (!groups.length) { if (!silent) showToast('No duplicate customers found'); return { removed: 0, bills: 0, payments: 0 }; }
+            if (!navigator.onLine) { showToast('Go online to remove duplicates from cloud', 'error'); return { removed: 0, bills: 0, payments: 0, offline: true }; }
+
+            const allBills = await getAllFromStore('bills');
+            const allPayments = await getAllFromStore('customer_payments');
+            let removed = 0, movedBills = 0, movedPayments = 0;
+
+            for (const group of groups) {
+                const sorted = [...group].sort(sortByOldest);
+                const keeper = { ...sorted[0] };
+                const extras = sorted.slice(1);
+
+                for (const extra of extras) {
+                    keeper.balance = (Number(keeper.balance) || 0) + (Number(extra.balance) || 0);
+                    if ((!keeper.phone || keeper.phone === '9999999999') && extra.phone && extra.phone !== '9999999999') keeper.phone = extra.phone;
+                    if (!keeper.address && extra.address) keeper.address = extra.address;
+                    if (!keeper.creditLimit && extra.creditLimit) keeper.creditLimit = extra.creditLimit;
+
+                    for (const bill of allBills) {
+                        if (bill && bill.customerId != null && sameId(bill.customerId, extra.id)) {
+                            bill.customerId = keeper.id;
+                            if (bill.customerName) bill.customerName = keeper.name;
+                            await updateInStore('bills', bill);
+                            movedBills++;
+                        }
+                    }
+                    for (const pay of allPayments) {
+                        if (pay && pay.customerId != null && sameId(pay.customerId, extra.id)) {
+                            pay.customerId = keeper.id;
+                            if (pay.customerName) pay.customerName = keeper.name;
+                            await updateInStore('customer_payments', pay);
+                            movedPayments++;
+                        }
+                    }
+                    if (sameId(AppState.selectedCustomerId, extra.id)) AppState.selectedCustomerId = keeper.id;
+                    await deleteFromStore('customers', extra.id);
+                    removed++;
+                }
+                await updateInStore('customers', keeper);
+                if (sameId(AppState.selectedCustomerId, sorted[0].id)) AppState.selectedCustomerId = keeper.id;
+            }
+
+            await updateAllCache();
+            syncCustomerSelectors();
+            renderCustomers();
+            updateDuplicateBadges();
+            if (!silent) showToast(`Merged ${removed} duplicate customer${removed === 1 ? '' : 's'} (${movedBills} bills, ${movedPayments} payments moved)`);
+            return { removed, bills: movedBills, payments: movedPayments };
+        }
+
+        async function cleanDuplicateItems(silent = false) {
+            const groups = getItemDuplicateGroups();
+            if (!groups.length) { if (!silent) showToast('No duplicate items found'); return { removed: 0 }; }
+            if (!navigator.onLine) { showToast('Go online to remove duplicates from cloud', 'error'); return { removed: 0, offline: true }; }
+
+            let removed = 0;
+            for (const group of groups) {
+                const sorted = [...group].sort(sortByOldest);
+                const keeper = { ...sorted[0] };
+                const extras = sorted.slice(1);
+
+                for (const extra of extras) {
+                    keeper.stock = (Number(keeper.stock) || 0) + (Number(extra.stock) || 0);
+                    if (!keeper.barcode && extra.barcode) keeper.barcode = extra.barcode;
+                    if ((!keeper.category || keeper.category === 'General') && extra.category) keeper.category = extra.category;
+                    await deleteFromStore('items', extra.id);
+                    removed++;
+                }
+                await updateInStore('items', keeper);
+            }
+
+            await updateAllCache();
+            renderInventory();
+            updateDuplicateBadges();
+            if (!silent) showToast(`Merged ${removed} duplicate item${removed === 1 ? '' : 's'} (stock combined)`);
+            return { removed };
+        }
+
+        async function cleanAllDuplicates() {
+            const c = await cleanDuplicateCustomers(true);
+            if (c.offline) return;
+            const i = await cleanDuplicateItems(true);
+            if (i.offline) return;
+            if (c.removed || i.removed) {
+                showToast(`Cleaned ${c.removed} customer & ${i.removed} item duplicate${(c.removed + i.removed) === 1 ? '' : 's'}`);
+            } else if (!c.removed && !i.removed) {
+                showToast('No duplicates found');
+            }
+        }
+
+        function promptCleanCustomerDuplicates() {
+            const groups = getCustomerDuplicateGroups();
+            const extras = countExtraDuplicates(groups);
+            if (!extras) return showToast('No duplicate customers found');
+            const names = groups.slice(0, 5).map(g => `${g[0].name} ×${g.length}`).join(', ');
+            showConfirm('Clean Duplicate Customers?',
+                `${extras} duplicate record${extras === 1 ? '' : 's'} across ${groups.length} name${groups.length === 1 ? '' : 's'} (${names}${groups.length > 5 ? '…' : ''}). Keep the oldest per name, combine dues, move bills/payments, then delete the rest locally and from Firebase. This cannot be undone.`,
+                (ok) => { if (ok) cleanDuplicateCustomers(); });
+        }
+
+        function promptCleanItemDuplicates() {
+            const groups = getItemDuplicateGroups();
+            const extras = countExtraDuplicates(groups);
+            if (!extras) return showToast('No duplicate items found');
+            const names = groups.slice(0, 5).map(g => `${g[0].name} ×${g.length}`).join(', ');
+            showConfirm('Clean Duplicate Items?',
+                `${extras} duplicate record${extras === 1 ? '' : 's'} across ${groups.length} name${groups.length === 1 ? '' : 's'} (${names}${groups.length > 5 ? '…' : ''}). Keep the oldest per name, combine stock, then delete the rest locally and from Firebase. This cannot be undone.`,
+                (ok) => { if (ok) cleanDuplicateItems(); });
+        }
+
+        function promptCleanAllDuplicates() {
+            const ce = countExtraDuplicates(getCustomerDuplicateGroups());
+            const ie = countExtraDuplicates(getItemDuplicateGroups());
+            if (!ce && !ie) return showToast('No duplicates found');
+            showConfirm('Clean All Duplicates?',
+                `${ce} duplicate customer record(s) and ${ie} duplicate item record(s) will be merged and deleted locally and from Firebase. This cannot be undone.`,
+                (ok) => { if (ok) cleanAllDuplicates(); });
+        }
+
+        function maybePromptDuplicatesAfterSync() {
+            if (AppState.dupPromptDismissed) return;
+            const ce = countExtraDuplicates(getCustomerDuplicateGroups());
+            const ie = countExtraDuplicates(getItemDuplicateGroups());
+            if (!ce && !ie) return;
+            AppState.dupPromptDismissed = true;
+            showConfirm('Duplicates Found in Cloud',
+                `${ce} duplicate customer record(s) and ${ie} duplicate item record(s) were found after sync. Clean them now? You can also use the Clean Duplicates buttons later.`,
+                (ok) => { if (ok) cleanAllDuplicates(); });
+        }
+
         async function updateAllCache() {
             inventoryCache = await getAllFromStore('items');
             customersCache = await getAllFromStore('customers');
             
             const allBills = await getAllFromStore('bills');
             const salesMap = {};
+            const ratesMap = {};
             allBills.forEach(b => {
                 if (b && b.items) {
                     b.items.forEach(it => {
                         const k = (it.name || '').trim().toLowerCase();
                         if (k) {
                             salesMap[k] = (salesMap[k] || 0) + (Number(it.qty) || 1);
+                            const r = Number(it.rate) || 0;
+                            if (r > 0) {
+                                const byRate = ratesMap[k] || (ratesMap[k] = {});
+                                const rec = byRate[r] || (byRate[r] = { count: 0, last: 0 });
+                                rec.count += 1;
+                                const t = new Date(b.date).getTime() || 0;
+                                if (t > rec.last) rec.last = t;
+                            }
                         }
                     });
                 }
             });
             AppState.itemSalesCountMap = salesMap;
+            AppState.itemRatesMap = ratesMap;
 
             const totalItemsEl = document.getElementById('invTotalCountTile');
             if(totalItemsEl) totalItemsEl.textContent = inventoryCache.length;
@@ -1668,8 +1888,14 @@
             await updateDrawerStats();
             
             if (AppState.activeView === 'quick-bill') {
-                suggestItemsByName(document.getElementById('billingItemName')?.value || '');
+                const currentName = document.getElementById('billingItemName')?.value || '';
+                if (AppState.suggestionMode === 'rate' && AppState.rateSuggestItem) {
+                    suggestRatesForItem(currentName || AppState.rateSuggestItem);
+                } else {
+                    suggestItemsByName(currentName);
+                }
             }
+            updateDuplicateBadges();
         }
 
         async function updateDrawerStats() {
@@ -2213,6 +2439,8 @@
         function suggestItemsByName(query) {
             const box = document.getElementById('suggestionBox');
             if (!box) return;
+            AppState.suggestionMode = 'name';
+            AppState.rateSuggestItem = null;
             const q = (query || '').toLowerCase().trim();
             let list = inventoryCache;
             if (q) {
@@ -2232,6 +2460,8 @@
         function suggestItemsByPrice(rateQuery) {
             const box = document.getElementById('suggestionBox');
             if (!box) return;
+            AppState.suggestionMode = 'price';
+            AppState.rateSuggestItem = null;
             const q = (rateQuery || '').trim();
             let list = inventoryCache;
             if (q) {
@@ -2246,6 +2476,51 @@
             box.innerHTML = sorted.map((item, idx) => renderSuggestionTile(item, idx)).join('');
         }
 
+        function renderRateSuggestionTile(rate, count, index) {
+            const isAlt = index % 2 === 1;
+            const colorClasses = isAlt
+                ? 'bg-emerald-950/90 border-emerald-600/60 text-emerald-200 hover:bg-emerald-900'
+                : 'bg-emerald-900/60 border-emerald-700/60 text-emerald-100 hover:bg-emerald-800';
+            const label = PrintEngine.fmtINR(rate);
+            const title = count ? `Used ${count} time${count === 1 ? '' : 's'} in past bills` : 'Current stock rate';
+            const countHtml = count > 0 ? `<span class="ml-1.5 text-[9px] font-bold text-emerald-300/75">×${count}</span>` : '';
+            const currentClass = count > 0 ? '' : ' border-dashed';
+            return `
+                <button onclick="selectSuggestedRate(${Number(rate)})" class="tile-btn h-7 w-auto px-3 rounded-lg border text-[11px] font-bold whitespace-nowrap flex items-center justify-center shadow-sm transition ${colorClasses}${currentClass}" title="${title}">
+                    ₹${label}${countHtml}
+                </button>
+            `;
+        }
+
+        function suggestRatesForItem(name) {
+            const box = document.getElementById('suggestionBox');
+            if (!box) return;
+            const key = (name || '').trim().toLowerCase();
+            AppState.suggestionMode = 'rate';
+            AppState.rateSuggestItem = key;
+
+            const byRate = (AppState.itemRatesMap || {})[key] || {};
+            const rates = Object.keys(byRate).map(r => ({
+                rate: Number(r),
+                count: byRate[r].count || 0,
+                last: byRate[r].last || 0
+            }));
+
+            const inv = inventoryCache.find(i => (i.name || '').trim().toLowerCase() === key);
+            const invRate = inv ? (Number(inv.saleRate) || 0) : 0;
+            if (invRate > 0 && !rates.some(r => r.rate === invRate)) {
+                rates.push({ rate: invRate, count: 0, last: 0 });
+            }
+
+            if (rates.length === 0) {
+                box.innerHTML = `<span class="text-[10px] theme-text-muted px-2 font-semibold">No past rates for this item — enter rate manually</span>`;
+                return;
+            }
+
+            rates.sort((a, b) => (b.count - a.count) || (b.last - a.last) || (b.rate - a.rate));
+            box.innerHTML = rates.slice(0, 12).map((r, idx) => renderRateSuggestionTile(r.rate, r.count, idx)).join('');
+        }
+
         function selectSuggestedItem(name, rate) {
             const nameEl = document.getElementById('billingItemName');
             const rateEl = document.getElementById('billingRate');
@@ -2256,6 +2531,13 @@
                 qtyEl.value = '1';
                 AppState.qtyIsDefault = true;
             }
+            suggestRatesForItem(name);
+            focusField('qty');
+        }
+
+        function selectSuggestedRate(rate) {
+            const rateEl = document.getElementById('billingRate');
+            if (rateEl) rateEl.value = rate;
             focusField('qty');
         }
 
@@ -2304,7 +2586,7 @@
             if(isNaN(qty)||qty<=0) return showToast('Valid Qty required');
             
             if(name) {
-                const match = inventoryCache.find(x => x.name.toLowerCase() === name.toLowerCase());
+                const match = inventoryCache.find(x => normalizeName(x.name) === normalizeName(name));
                 if(match && match.saleRate !== rate) {
                     match.saleRate = rate;
                     updateInStore('items', match).then(() => updateAllCache());
@@ -2498,7 +2780,7 @@
             const recToggle = document.getElementById('modalReceivedToggle');
             const hasEditingRec = AppState.editingBillId && AppState.editingReceivedAmount !== null && AppState.editingReceivedAmount !== undefined;
             if (recToggle) {
-                recToggle.checked = AppState.editingBillId ? hasEditingRec : true;
+                recToggle.checked = AppState.editingBillId ? hasEditingRec : false;
             }
             if (recInput) {
                 recInput.disabled = recToggle ? !recToggle.checked : false;
@@ -2956,7 +3238,7 @@
             const recToggle = document.getElementById('modalReceivedToggle');
             const hasEditingRec = AppState.editingBillId && AppState.editingReceivedAmount !== null && AppState.editingReceivedAmount !== undefined;
             if (recToggle) {
-                recToggle.checked = AppState.editingBillId ? hasEditingRec : true;
+                recToggle.checked = AppState.editingBillId ? hasEditingRec : false;
             }
             if (recInput) {
                 recInput.disabled = recToggle ? !recToggle.checked : false;
@@ -3234,7 +3516,7 @@
             
             for(const i of AppState.cart) {
                 if(i.name) {
-                    const match = inventoryCache.find(x=>x.name.toLowerCase()===i.name.toLowerCase());
+                    const match = inventoryCache.find(x=>normalizeName(x.name)===normalizeName(i.name));
                     if(match) {
                         if(match.saleRate !== i.rate) {
                             match.saleRate = i.rate;
@@ -3252,6 +3534,7 @@
         }
 
         function openAddCustomerModal(id = null){ 
+            AppState.savingCustomer = false;
             if(typeof id === 'number' || (typeof id === 'string' && id !== 'walkin' && id !== null)) {
                 AppState.editingCustomerId = id;
                 const c = customersCache.find(x => sameId(x.id, id));
@@ -3287,6 +3570,12 @@
             
             if(!name) return showToast('Customer Name is required', 'error');
 
+            const dupName = normalizeName(name);
+            const dup = customersCache.find(x => normalizeName(x.name) === dupName && !(AppState.editingCustomerId && sameId(x.id, AppState.editingCustomerId)));
+            if(dup) return showToast(`Customer "${dup.name}" already exists`, 'error');
+            if(AppState.savingCustomer) return;
+            AppState.savingCustomer = true;
+
             if(!phone) phone = "9999999999";
             if(!address) address = "Pvg";
             
@@ -3309,6 +3598,7 @@
             renderCustomers();
             closeAddCustomerModal();
             showToast('Customer Saved & Selected!');
+            AppState.savingCustomer = false;
         }
 
         function openReceivePaymentModal(custId) {
@@ -3530,6 +3820,7 @@
         }
 
         function openItemFormModal(id = null){ 
+            AppState.savingItem = false;
             if(typeof id === 'number') {
                 AppState.editingItemId = id;
                 const item = inventoryCache.find(i=>i.id === id);
@@ -3562,7 +3853,13 @@
         async function submitItemForm(){
             const name = (document.getElementById('itemFormName')?.value || '').trim();
             if(!name) return showToast('Item Name required', 'error');
-            
+
+            const dupName = normalizeName(name);
+            const dup = inventoryCache.find(x => normalizeName(x.name) === dupName && !(AppState.editingItemId && sameId(x.id, AppState.editingItemId)));
+            if(dup) return showToast(`Item "${dup.name}" already exists`, 'error');
+            if(AppState.savingItem) return;
+            AppState.savingItem = true;
+
             const data = {
                 name, 
                 barcode: (document.getElementById('itemFormBarcode')?.value || '').trim(), 
@@ -3585,6 +3882,7 @@
             }
             
             await updateAllCache(); renderInventory(); closeItemFormModal(); 
+            AppState.savingItem = false;
         }
 
         function promptDeleteItem(id) {
@@ -3742,14 +4040,20 @@
                 if (mapName === -1) return showToast('Item Name mapping is required!', 'error');
 
                 const data = AppState.pendingImportData;
-                let count = 0;
+                let count = 0, skipped = 0;
+                const existingNames = new Set(inventoryCache.map(i => normalizeName(i.name)));
 
                 for(let i=1; i<data.length; i++) { 
                     const row = data[i];
                     if(!row || !row[mapName] || row[mapName].trim() === '') continue; 
 
+                    const itemName = row[mapName].trim();
+                    const key = normalizeName(itemName);
+                    if(existingNames.has(key)) { skipped++; continue; }
+                    existingNames.add(key);
+
                     await addToStore('items', {
-                        name: row[mapName].trim(),
+                        name: itemName,
                         barcode: mapBarcode !== -1 && row[mapBarcode] ? row[mapBarcode].trim() : '',
                         category: mapCategory !== -1 && row[mapCategory] ? row[mapCategory].trim() : 'General',
                         purchaseRate: mapPurch !== -1 ? (parseFloat(row[mapPurch]) || 0) : 0,
@@ -3759,7 +4063,8 @@
                     count++;
                 }
 
-                await updateAllCache(); renderInventory(); closeImportMapModal(); showToast(`Successfully imported ${count} items!`);
+                await updateAllCache(); renderInventory(); closeImportMapModal();
+                showToast(skipped > 0 ? `Imported ${count} items, skipped ${skipped} duplicate${skipped === 1 ? '' : 's'}` : `Successfully imported ${count} items!`);
             } else {
                 const mapName = parseInt(document.getElementById('map_cust_name')?.value || -1);
                 const mapPhone = parseInt(document.getElementById('map_cust_phone')?.value || -1);
@@ -3769,14 +4074,20 @@
                 if (mapName === -1) return showToast('Customer Name mapping is required!', 'error');
 
                 const data = AppState.pendingImportData;
-                let count = 0;
+                let count = 0, skipped = 0;
+                const existingNames = new Set(customersCache.map(c => normalizeName(c.name)));
 
                 for(let i=1; i<data.length; i++) { 
                     const row = data[i];
                     if(!row || !row[mapName] || row[mapName].trim() === '') continue; 
 
+                    const custName = row[mapName].trim();
+                    const key = normalizeName(custName);
+                    if(existingNames.has(key)) { skipped++; continue; }
+                    existingNames.add(key);
+
                     await addToStore('customers', {
-                        name: row[mapName].trim(),
+                        name: custName,
                         phone: mapPhone !== -1 && row[mapPhone] && row[mapPhone].trim() !== '' ? row[mapPhone].trim() : '9999999999',
                         address: mapAddress !== -1 && row[mapAddress] && row[mapAddress].trim() !== '' ? row[mapAddress].trim() : 'Pvg',
                         balance: mapBalance !== -1 ? (parseFloat(row[mapBalance]) || 0) : 0,
@@ -3785,7 +4096,8 @@
                     count++;
                 }
 
-                await updateAllCache(); syncCustomerSelectors(); renderCustomers(); closeImportMapModal(); showToast(`Successfully imported ${count} customers!`);
+                await updateAllCache(); syncCustomerSelectors(); renderCustomers(); closeImportMapModal();
+                showToast(skipped > 0 ? `Imported ${count} customers, skipped ${skipped} duplicate${skipped === 1 ? '' : 's'}` : `Successfully imported ${count} customers!`);
             }
         }
 
@@ -4124,47 +4436,45 @@
             });
         }
 
-        function shareReceiptViaWhatsApp() {
-            let sub = 0, qty = 0;
-            const itemLines = AppState.cart.map((i, idx) => {
-                sub += i.total;
-                qty += i.qty;
-                return `${idx + 1}. ${i.name || 'Item'} — ${i.qty} x ₹${i.rate.toFixed(2)} = *₹${i.total.toFixed(2)}*`;
-            }).join('\n');
+        async function shareReceiptViaWhatsApp() {
+            const canvas = document.getElementById('thermalPaperPreviewCanvas');
+            if (!canvas) return;
 
-            let cname = "Walk-in Customer";
-            let cphone = "";
+            let cphone = '';
             if (AppState.selectedCustomerId && AppState.selectedCustomerId !== 'walkin') {
                 const cust = customersCache.find(c => sameId(c.id, AppState.selectedCustomerId));
-                if (cust) {
-                    cname = cust.name;
-                    cphone = (cust.phone || '').replace(/\D/g, '');
+                if (cust) cphone = (cust.phone || '').replace(/\D/g, '');
+            }
+            if (!cphone || cphone === '9999999999') {
+                return showToast('Select a customer with a phone number to send on WhatsApp', 'error');
+            }
+            const fullPhone = cphone.length === 10 ? `91${cphone}` : cphone;
+
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+            if (!blob) return showToast('Could not generate bill image', 'error');
+
+            // Try to copy the image so it can be pasted straight into the chat
+            let copied = false;
+            try {
+                if (navigator.clipboard && window.ClipboardItem) {
+                    await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                    copied = true;
                 }
-            }
+            } catch (e) {}
 
-            const dateStr = new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: true });
-            const modeStr = (AppState.activePaymentMethod || 'cash').toUpperCase();
-            const note = (document.getElementById('modalBillNote')?.value || '').trim();
+            // Keep a saved copy as a fallback (a wa.me link can only carry text)
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `bill-${fullPhone}.png`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 
-            let msg = `*ARUN TRADERS - BILL RECEIPT*\n`;
-            msg += `📅 Date: ${dateStr}\n`;
-            msg += `👤 Customer: ${cname}\n`;
-            msg += `💳 Payment Mode: ${modeStr}\n`;
-            msg += `--------------------------------\n`;
-            msg += `${itemLines}\n`;
-            msg += `--------------------------------\n`;
-            msg += `Items: ${AppState.cart.length} | Qty: ${qty}\n`;
-            msg += `*GRAND TOTAL: ₹${sub.toFixed(2)}*\n`;
-            if (note) msg += `📝 Note: ${note}\n`;
-            msg += `\nThank you for shopping with Arun Traders!`;
+            // Open that customer's WhatsApp chat directly
+            const waUrl = `https://wa.me/${fullPhone}`;
+            const win = window.open(waUrl, '_blank');
+            if (!win) window.location.href = waUrl;
 
-            const encodedMsg = encodeURIComponent(msg);
-            let waUrl = `https://wa.me/?text=${encodedMsg}`;
-            if (cphone && cphone !== '9999999999') {
-                const fullPhone = cphone.length === 10 ? `91${cphone}` : cphone;
-                waUrl = `https://wa.me/${fullPhone}?text=${encodedMsg}`;
-            }
-            window.open(waUrl, '_blank');
+            showToast(copied ? 'Receipt copied & saved — paste or attach it in the chat' : 'Receipt saved — attach it in the chat');
         }
 
         function setupPWA() {
