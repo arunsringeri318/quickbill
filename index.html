@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Quick Bill - Arun Traders v9.1</title>
+    <title>Quick Bill - Arun Traders v9.2</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,7 +96,7 @@
                     <i class="fa-solid fa-receipt text-3xl"></i>
                 </div>
                 <h1 class="text-2xl font-bold tracking-tight text-white">Arun Traders</h1>
-                <p class="text-zinc-500 text-xs">Quick Bill v9.1 System Login</p>
+                <p class="text-zinc-500 text-xs">Quick Bill v9.2 System Login</p>
             </div>
 
             <div class="mb-6">
@@ -139,7 +139,7 @@
                 <div>
                     <h2 class="text-xl font-black tracking-wider theme-text-main">Arun Traders</h2>
                     <p class="text-xs text-emerald-500 flex items-center mt-0.5 font-semibold">
-                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span> QuickBill v9.1 Active
+                        <span class="inline-block w-2 h-2 rounded-full bg-emerald-500 mr-2 animate-pulse"></span> QuickBill v9.2 Active
                     </p>
                 </div>
                 <button onclick="toggleDrawer()" class="lg:hidden theme-text-muted hover:theme-text-main"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -237,7 +237,7 @@
                     <div class="flex items-center gap-1.5 flex-1 min-w-0">
                         <button onclick="toggleDrawer()" class="theme-text-main focus:outline-none p-1.5 hover:bg-zinc-800/30 rounded-lg transition shrink-0"><i class="fa-solid fa-bars text-lg"></i></button>
                         <span class="text-base sm:text-lg font-bold theme-text-main select-none whitespace-nowrap shrink-0">Quick Bill</span>
-                        <span class="text-[10px] font-black theme-accent-bg px-1.5 py-0.5 rounded-md shadow-sm shrink-0">v9.1</span>
+                        <span class="text-[10px] font-black theme-accent-bg px-1.5 py-0.5 rounded-md shadow-sm shrink-0">v9.2</span>
                         
                         <!-- Customer Selection Trigger Button -->
                         <div class="relative flex-1 min-w-0 max-w-[130px] sm:max-w-[210px] ml-1 select-none">
@@ -434,7 +434,7 @@
                             <i class="fa-solid fa-bars text-lg"></i>
                         </button>
                         <span class="text-lg font-bold theme-text-main whitespace-nowrap">Item Wise POS</span>
-                        <span class="text-[10px] font-black theme-accent-bg px-2 py-0.5 rounded-md ml-1 shadow-sm">v9.1</span>
+                        <span class="text-[10px] font-black theme-accent-bg px-2 py-0.5 rounded-md ml-1 shadow-sm">v9.2</span>
                     </div>
                     <div class="flex items-center gap-2">
                         <button onclick="toggleFullscreen()" class="theme-text-muted hover:theme-text-main p-2 rounded-lg hover:bg-zinc-800/30 transition" title="Toggle Fullscreen"><i class="fa-solid fa-expand text-sm fs-toggle-icon"></i></button>
@@ -838,7 +838,7 @@
                     <div class="theme-bg-card p-6 rounded-2xl theme-border border-b text-center theme-text-main max-w-sm w-full space-y-3">
                         <i class="fa-solid fa-terminal text-4xl theme-accent-text mb-2"></i>
                         <h3 class="text-xl font-bold">Quick Bill POS</h3>
-                        <p class="text-xs theme-text-muted">Active Build: <span class="theme-text-main font-bold">v9.1</span></p>
+                        <p class="text-xs theme-text-muted">Active Build: <span class="theme-text-main font-bold">v9.2</span></p>
                         <p class="text-xs theme-text-muted">Developer: Arun Kumar SC</p>
                         <p class="text-xs theme-accent-text font-bold">+91 8105104599</p>
                         <div class="mt-4 pt-4 theme-border border-t">
@@ -1265,7 +1265,7 @@
     </div>
 
     <script>
-        const AppConfig = { version: '9.1' };
+        const AppConfig = { version: '9.2' };
 
         let AppState = {
             currentRole: 'admin', currentUser: 'Arun Admin', activeView: 'quick-bill',
@@ -1424,6 +1424,60 @@
                 return false;
             },
 
+            // ---- Pending cloud deletions (tombstones) ----
+            // Keeps locally deleted records from being restored by the next pull.
+            getPendingDeletes() {
+                try {
+                    const raw = localStorage.getItem('quickbill_pending_deletes');
+                    const arr = raw ? JSON.parse(raw) : [];
+                    return Array.isArray(arr) ? arr : [];
+                } catch (e) { return []; }
+            },
+
+            savePendingDeletes(list) {
+                try { localStorage.setItem('quickbill_pending_deletes', JSON.stringify(list || [])); } catch (e) {}
+            },
+
+            isPendingDelete(storeName, id) {
+                return this.getPendingDeletes().some(p => p && p.store === storeName && sameId(p.id, id));
+            },
+
+            enqueueDelete(storeName, id) {
+                if (id === undefined || id === null) return;
+                const list = this.getPendingDeletes();
+                if (!list.some(p => p && p.store === storeName && sameId(p.id, id))) {
+                    list.push({ store: storeName, id });
+                    this.savePendingDeletes(list);
+                }
+            },
+
+            async queueDelete(storeName, id) {
+                if (id === undefined || id === null) return false;
+                if (!navigator.onLine) {
+                    this.enqueueDelete(storeName, id);
+                    return false;
+                }
+                const ok = await this.deleteRecord(storeName, id);
+                if (!ok) this.enqueueDelete(storeName, id);
+                return ok;
+            },
+
+            async flushPendingDeletes() {
+                const list = this.getPendingDeletes();
+                if (!list.length) return 0;
+                if (!navigator.onLine) return 0;
+                const remaining = [];
+                let removed = 0;
+                for (const p of list) {
+                    if (!p || !p.store || p.id === undefined || p.id === null) continue;
+                    const ok = await this.deleteRecord(p.store, p.id);
+                    if (ok) removed++;
+                    else remaining.push(p);
+                }
+                this.savePendingDeletes(remaining);
+                return removed;
+            },
+
             async pushAllLocalToCloud() {
                 if (!navigator.onLine) return showToast('Device is offline', 'error');
                 this.setStatus('syncing', 'Pushing...');
@@ -1463,6 +1517,9 @@
                 const stores = ['items', 'customers', 'bills', 'customer_payments'];
                 let pulled = 0;
                 try {
+                    // Retry any deletions that failed/queued earlier before reading the cloud
+                    await this.flushPendingDeletes();
+                    const pendingDeletes = this.getPendingDeletes();
                     for (const s of stores) {
                         const url = await this.buildUrl(s);
                         const res = await fetch(url);
@@ -1477,6 +1534,8 @@
                             const list = Array.isArray(data) ? data.filter(Boolean) : Object.values(data).filter(Boolean);
                             for (const item of list) {
                                 if (item && item.id !== undefined) {
+                                    // Never resurrect a record that was deleted locally but not yet removed from cloud
+                                    if (pendingDeletes.some(p => p && p.store === s && sameId(p.id, item.id))) continue;
                                     await putLocalOnly(s, { ...item, synced: true });
                                     pulled++;
                                 }
@@ -1503,7 +1562,10 @@
             }
         };
 
-        window.addEventListener('online', () => CloudSync.pullFromCloud(false));
+        window.addEventListener('online', async () => {
+            await CloudSync.flushPendingDeletes();
+            CloudSync.pullFromCloud(false);
+        });
         window.addEventListener('offline', () => CloudSync.setStatus('offline', 'Offline'));
 
         function openCloudModal() {
@@ -1645,24 +1707,34 @@
                 } catch(e) { res(memoryStore[storeName] || []); }
             });
         }
-        function deleteFromStore(storeName, key) {
-            return new Promise(res => {
-                if(!dbInstance) {
-                    if(memoryStore[storeName]) {
-                        memoryStore[storeName] = memoryStore[storeName].filter(x => !sameId(x.id, key));
+        async function deleteFromStore(storeName, key, opts = {}) {
+            try {
+                // IndexedDB keys are typed: callers may pass an id from an inline onclick (string)
+                // while the store holds a numeric key. Resolve the real record first.
+                const all = await getAllFromStore(storeName);
+                const rec = (all || []).find(x => x && sameId(x.id, key));
+                if (!rec) return false;
+                const realKey = rec.id;
+
+                const localOk = await new Promise(res => {
+                    if(!dbInstance) {
+                        if(memoryStore[storeName]) {
+                            memoryStore[storeName] = memoryStore[storeName].filter(x => !sameId(x.id, realKey));
+                        }
+                        return res(true);
                     }
-                    CloudSync.deleteRecord(storeName, key);
-                    return res(true);
-                }
-                try {
-                    const req = dbInstance.transaction(storeName,'readwrite').objectStore(storeName).delete(key);
-                    req.onsuccess = () => {
-                        CloudSync.deleteRecord(storeName, key);
-                        res(true);
-                    };
-                    req.onerror = () => res(false);
-                } catch(e) { res(false); }
-            });
+                    try {
+                        const req = dbInstance.transaction(storeName,'readwrite').objectStore(storeName).delete(realKey);
+                        req.onsuccess = () => res(true);
+                        req.onerror = () => res(false);
+                    } catch(e) { res(false); }
+                });
+                if (!localOk) return false;
+
+                if (opts.deferCloud) CloudSync.enqueueDelete(storeName, realKey);
+                else CloudSync.queueDelete(storeName, realKey);
+                return true;
+            } catch(e) { return false; }
         }
         // ---- Duplicate detection / cleanup ----
         function normalizeName(name) {
@@ -3757,21 +3829,37 @@
             });
         }
 
-        function promptDeleteCustomer(id) {
-            if(!id) return;
+        async function promptDeleteCustomer(id) {
+            if(id === undefined || id === null) return;
             const cust = customersCache.find(c => sameId(c.id, id));
             if(!cust) return;
-            showConfirm("Delete Customer?", `Permanently remove ${cust.name} from ledger?`, async (y) => {
-                if(y) {
-                    await deleteFromStore('customers', id);
-                    if(sameId(AppState.selectedCustomerId, id)) {
-                        AppState.selectedCustomerId = 'walkin';
-                    }
-                    await updateAllCache();
-                    syncCustomerSelectors();
-                    renderCustomers();
-                    showToast('Customer Deleted');
+
+            let billCount = 0;
+            try {
+                const bills = await getAllFromStore('bills');
+                billCount = bills.filter(b => b && b.customerId != null && sameId(b.customerId, cust.id)).length;
+            } catch(e) {}
+            const balance = Number(cust.balance) || 0;
+
+            let message = `Permanently remove ${cust.name} from the ledger?`;
+            if (balance !== 0 || billCount > 0) {
+                const bits = [];
+                if (balance !== 0) bits.push(`₹${balance} outstanding balance`);
+                if (billCount > 0) bits.push(`${billCount} bill${billCount === 1 ? '' : 's'}`);
+                message = `${cust.name} has ${bits.join(' and ')}. Deleting removes the customer and their ledger balance; existing bills stay in history. Delete anyway?`;
+            }
+
+            showConfirm("Delete Customer?", message, async (y) => {
+                if(!y) return;
+                const ok = await deleteFromStore('customers', cust.id);
+                if (!ok) return showToast('Delete failed — customer was not removed', 'error');
+                if(sameId(AppState.selectedCustomerId, cust.id)) {
+                    AppState.selectedCustomerId = 'walkin';
                 }
+                await updateAllCache();
+                syncCustomerSelectors();
+                renderCustomers();
+                showToast('Customer Deleted');
             });
         }
 
@@ -3887,16 +3975,28 @@
 
         function promptDeleteItem(id) {
             showConfirm("Delete Inventory Item?", "Are you sure you want to permanently remove this item?", async (y) => {
-                if(y) { await deleteFromStore('items', id); await updateAllCache(); renderInventory(); showToast('Item Deleted'); }
+                if(!y) return;
+                const ok = await deleteFromStore('items', id);
+                if (!ok) return showToast('Delete failed — item was not removed', 'error');
+                await updateAllCache();
+                renderInventory();
+                showToast('Item Deleted');
             });
         }
 
         function promptDeleteAllInventory() {
-            showConfirm("Delete ALL Items?", "WARNING: This will permanently remove all items from your inventory.", async (y) => {
-                if(y) { 
-                    await new Promise(r => { const rq = dbInstance.transaction('items', 'readwrite').objectStore('items').clear(); rq.onsuccess = r; });
-                    await updateAllCache(); renderInventory(); showToast('All Inventory Cleared!', 'success'); 
+            showConfirm("Delete ALL Items?", "WARNING: This will permanently remove all items from your inventory and cloud.", async (y) => {
+                if(!y) return;
+                const ids = (inventoryCache || []).map(i => i && i.id).filter(id => id !== undefined && id !== null);
+                let removed = 0;
+                for (const id of ids) {
+                    if (await deleteFromStore('items', id, { deferCloud: true })) removed++;
                 }
+                CloudSync.flushPendingDeletes();
+                await updateAllCache();
+                renderInventory();
+                if (removed === 0) return showToast('No items were removed', 'error');
+                showToast('All Inventory Cleared!', 'success');
             });
         }
 
